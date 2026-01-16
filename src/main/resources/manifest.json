@@ -1,14 +1,14 @@
 {
-    "Group": "Example",
-    "Name": "ExamplePlugin",
-    "Version": "0.0.2",
-    "Description": "An example plugin for HyTale!",
+    "Group": "pixeldani",
+    "Name": "VanitySlots",
+    "Version": "0.1.0",
+    "Description": "Adds Terraria-style vanity armor slots that visually override equipped armor without affecting stats.",
     "Authors": [
         {
-            "Name": "It's you!"
+            "Name": "pixeldani"
         }
     ],
-    "Website": "example.org",
+    "Website": "",
     "ServerVersion": "*",
     "Dependencies": {
         
@@ -17,6 +17,6 @@
         
     },
     "DisabledByDefault": false,
-    "Main": "org.example.plugin.ExamplePlugin",
+    "Main": "com.pixeldani.vanity.VanitySlotsPlugin",
     "IncludesAssetPack": true
 }
