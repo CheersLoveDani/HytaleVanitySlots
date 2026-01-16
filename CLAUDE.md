@@ -20,6 +20,9 @@ VanitySlots is a Hytale plugin that adds Terraria-style vanity armor slots. Play
 ./gradlew build
 
 # Output: build/libs/VanitySlots-{version}.jar
+
+# Push to GitHub (local branch 'plugin' pushes to remote 'main')
+git push hytalevanity plugin:main
 ```
 
 The build automatically updates `manifest.json` with version and `IncludesAssetPack` from gradle.properties.
