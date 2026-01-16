@@ -49,4 +49,13 @@ public enum VanitySlot {
         }
         return null;
     }
+
+    public static VanitySlot fromName(String name) {
+        if (name == null) return null;
+        try {
+            return valueOf(name.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
 }

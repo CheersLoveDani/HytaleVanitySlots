@@ -75,6 +75,13 @@ public class VanityManager {
     }
 
     /**
+     * Alias for clearVanitySlot.
+     */
+    public void clearVanityItem(UUID playerId, VanitySlot slot) {
+        clearVanitySlot(playerId, slot);
+    }
+
+    /**
      * Checks if a player has any vanity items equipped.
      */
     public boolean hasAnyVanity(UUID playerId) {

@@ -77,6 +77,27 @@ public class ItemValidator {
     }
 
     /**
+     * Validates that an item exists and is any type of armor.
+     *
+     * @param itemId The item identifier
+     * @return ValidationResult indicating success or failure
+     */
+    public static ValidationResult validateArmorItem(String itemId) {
+        Item item = getItem(itemId);
+
+        if (item == null) {
+            return ValidationResult.failure("Item not found: " + itemId);
+        }
+
+        ItemArmor armor = item.getArmor();
+        if (armor == null) {
+            return ValidationResult.failure("Item is not armor: " + itemId);
+        }
+
+        return ValidationResult.success(item);
+    }
+
+    /**
      * Gets an Item from the asset registry.
      *
      * @param itemId The item identifier

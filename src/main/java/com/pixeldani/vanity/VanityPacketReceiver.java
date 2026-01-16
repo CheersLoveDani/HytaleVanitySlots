@@ -6,13 +6,17 @@ import com.hypixel.hytale.protocol.EntityUpdate;
 import com.hypixel.hytale.protocol.Equipment;
 import com.hypixel.hytale.protocol.Packet;
 import com.hypixel.hytale.protocol.packets.entities.EntityUpdates;
+import com.hypixel.hytale.protocol.packets.interface_.Page;
+import com.hypixel.hytale.protocol.packets.interface_.SetPage;
 import com.hypixel.hytale.server.core.receiver.IPacketReceiver;
 
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * Packet receiver wrapper that intercepts equipment updates and replaces
- * armor visuals with vanity items.
+ * armor visuals with vanity items. Also intercepts page changes to show/hide
+ * the vanity HUD when inventory is opened/closed.
  */
 public class VanityPacketReceiver implements IPacketReceiver {
 
@@ -22,6 +26,7 @@ public class VanityPacketReceiver implements IPacketReceiver {
     private final UUID playerUuid;
     private final int selfNetworkId;
     private final VanityManager vanityManager;
+    private Consumer<Page> pageChangeCallback;
 
     public VanityPacketReceiver(IPacketReceiver delegate, UUID playerUuid, int selfNetworkId, VanityManager vanityManager) {
         this.delegate = delegate;
@@ -30,23 +35,53 @@ public class VanityPacketReceiver implements IPacketReceiver {
         this.vanityManager = vanityManager;
     }
 
+    /**
+     * Sets a callback to be notified when the player's page changes.
+     * Used to show/hide the vanity HUD when inventory opens/closes.
+     */
+    public void setPageChangeCallback(Consumer<Page> callback) {
+        this.pageChangeCallback = callback;
+    }
+
     @Override
     public void write(Packet packet) {
-        delegate.write(maybeModify(packet));
+        try {
+            delegate.write(maybeModify(packet));
+        } catch (Exception e) {
+            LOGGER.atWarning().log("Error in write: " + e.getMessage());
+            delegate.write(packet); // Fallback to original packet
+        }
     }
 
     @Override
     public void writeNoCache(Packet packet) {
-        delegate.writeNoCache(maybeModify(packet));
+        try {
+            delegate.writeNoCache(maybeModify(packet));
+        } catch (Exception e) {
+            LOGGER.atWarning().log("Error in writeNoCache: " + e.getMessage());
+            delegate.writeNoCache(packet); // Fallback to original packet
+        }
     }
 
     private Packet maybeModify(Packet packet) {
-        // Only process if player has vanity items
+        // Intercept SetPage packets to detect inventory open/close
+        if (packet instanceof SetPage setPage) {
+            if (pageChangeCallback != null) {
+                try {
+                    pageChangeCallback.accept(setPage.page);
+                } catch (Exception e) {
+                    LOGGER.atWarning().log("Page change callback error: " + e.getMessage());
+                }
+            }
+            return packet; // Don't modify, just observe
+        }
+
+        // Only process equipment modifications if player has vanity items
         if (!vanityManager.hasAnyVanity(playerUuid)) {
             return packet;
         }
 
-        // Only intercept EntityUpdates packets
+        // Only intercept EntityUpdates packets for equipment modification
         if (!(packet instanceof EntityUpdates updates)) {
             return packet;
         }

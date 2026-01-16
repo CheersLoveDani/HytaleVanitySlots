@@ -1,0 +1,20 @@
+$Common = "Common.ui";
+
+@VanityTex = PatchStyle(TexturePath: "VanityBackground.png");
+
+Group {
+  LayoutMode: Center;
+
+  Group #VanityPanel {
+    Background: @VanityTex;
+    Anchor: (Width: 300, Height: 200);
+    LayoutMode: Top;
+
+    Label #VanityLabel {
+      Style: (FontSize: 18, Alignment: Center);
+      Anchor: (Top: 20);
+      Text: "Vanity Manager";
+      Padding: (Full: 10);
+    }
+  }
+}

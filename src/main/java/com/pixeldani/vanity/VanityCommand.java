@@ -20,6 +20,7 @@ import java.util.Map;
 /**
  * Command collection for managing vanity armor slots.
  * Usage:
+ *   /vanity open - Open the vanity management UI
  *   /vanity set <slot> <item> - Set a vanity item for a slot
  *   /vanity clear [slot] - Clear a specific slot or all slots
  *   /vanity show - Show current vanity loadout
@@ -29,9 +30,31 @@ public class VanityCommand extends AbstractCommandCollection {
     public VanityCommand(VanityManager vanityManager) {
         super("vanity", "Manage your vanity armor slots");
 
+        addSubCommand(new OpenSubcommand());
         addSubCommand(new SetSubcommand(vanityManager));
         addSubCommand(new ClearSubcommand(vanityManager));
         addSubCommand(new ShowSubcommand(vanityManager));
+    }
+
+    /**
+     * Subcommand: /vanity open - Opens the vanity management page
+     */
+    static class OpenSubcommand extends AbstractPlayerCommand {
+        public OpenSubcommand() {
+            super("open", "Open the vanity management UI");
+        }
+
+        @Override
+        protected void execute(@Nonnull CommandContext context,
+                               @Nonnull Store<EntityStore> store,
+                               @Nonnull Ref<EntityStore> ref,
+                               @Nonnull PlayerRef playerRef,
+                               @Nonnull World world) {
+            Player player = store.getComponent(ref, Player.getComponentType());
+            if (player != null) {
+                VanitySlotsPlugin.openVanityPage(player);
+            }
+        }
     }
 
     /**
